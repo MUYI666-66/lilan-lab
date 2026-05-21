@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Eye, EyeOff, Mail, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import logoSrc from "@/assets/logo.png";
 
 
 interface PupilProps {
@@ -296,13 +297,14 @@ function LoginPage() {
     setError("");
     setIsLoading(true);
 
-    await new Promise(resolve => setTimeout(resolve, 300));
+    const { useAuthStore } = await import('@/stores/authStore');
+    const login = useAuthStore.getState().login;
+    const success = await login(email, password);
 
-    if (email === "erik@gmail.com" && password === "1234") {
+    if (success) {
       console.log("✅ Login successful!");
-      alert("Login successful! Welcome, Erik!");
     } else {
-      setError("Invalid email or password. Please try again.");
+      setError("邮箱或密码错误，请重试。");
       console.log("❌ Login failed");
     }
 
@@ -315,10 +317,8 @@ function LoginPage() {
       <div className="relative hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary/90 via-primary to-primary/80 p-12 text-primary-foreground">
         <div className="relative z-20">
           <div className="flex items-center gap-2 text-lg font-semibold">
-            <div className="size-8 rounded-lg bg-primary-foreground/10 backdrop-blur-sm flex items-center justify-center">
-              <Sparkles className="size-4" />
-            </div>
-            <span>YourBrand</span>
+            <img src={logoSrc} alt="麦克利兰" className="size-9 object-contain rounded" />
+            <span>麦克利兰</span>
           </div>
         </div>
 
@@ -509,10 +509,8 @@ function LoginPage() {
       <div className="flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-[420px]">
           <div className="lg:hidden flex items-center justify-center gap-2 text-lg font-semibold mb-12">
-            <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Sparkles className="size-4 text-primary" />
-            </div>
-            <span>YourBrand</span>
+            <img src={logoSrc} alt="麦克利兰" className="size-9 object-contain rounded" />
+            <span>麦克利兰</span>
           </div>
 
           <div className="text-center mb-10">
