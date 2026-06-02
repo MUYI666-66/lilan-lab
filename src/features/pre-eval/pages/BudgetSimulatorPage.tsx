@@ -1,17 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Calculator, TrendingUp, DollarSign, Target, Percent, Save, RotateCcw, SlidersHorizontal, Plus, Copy } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { useAppStore } from '@/stores/appStore';
+import { Calculator, TrendingUp, DollarSign, Target, Percent, Save, RotateCcw, SlidersHorizontal, Plus, Copy, X } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 // ========== 模拟数据生成 ==========
-function simulateBudget(budget: number, cpm: number, ctr: number, cvr: number): {
-  impressions: number;
-  clicks: number;
-  conversions: number;
-  cost: number;
-  cpc: number;
-  cpa: number;
-} {
+function simulateBudget(budget: number, cpm: number, ctr: number, cvr: number) {
   const impressions = Math.floor(budget / (cpm / 1000));
   const clicks = Math.floor(impressions * ctr);
   const conversions = Math.floor(clicks * cvr);
@@ -29,36 +23,73 @@ function generateProjection(budget: number, cpm: number, ctr: number, cvr: numbe
   });
 }
 
+interface Scenario {
+  name: string;
+  budget: number;
+  cpm: number;
+  ctr: number;
+  cvr: number;
+}
+
+const STORAGE_KEY = 'budget-simulator-scenarios';
+
+function loadScenarios(): Scenario[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return [
+    { name: '方案 A', budget: 3_000_000, cpm: 39.5, ctr: 2.1, cvr: 3.4 },
+    { name: '方案 B (保守)', budget: 2_000_000, cpm: 45, ctr: 1.8, cvr: 3.0 },
+  ];
+}
+
 // ========== 主页面 ==========
 export function BudgetSimulatorPage() {
+  const addToast = useAppStore((s) => s.addToast);
   const [budget, setBudget] = useState(3_000_000);
   const [cpm, setCpm] = useState(39.5);
   const [ctr, setCtr] = useState(2.1);
   const [cvr, setCvr] = useState(3.4);
   const [scenarioName, setScenarioName] = useState('方案 A');
-  const [savedScenarios, setSavedScenarios] = useState<Array<{
-    name: string;
-    budget: number; cpm: number; ctr: number; cvr: number;
-  }>>([
-    { name: '方案 A', budget: 3_000_000, cpm: 39.5, ctr: 2.1, cvr: 3.4 },
-    { name: '方案 B (保守)', budget: 2_000_000, cpm: 45, ctr: 1.8, cvr: 3.0 },
-  ]);
+  const [savedScenarios, setSavedScenarios] = useState<Scenario[]>(loadScenarios);
+  const [showComparison, setShowComparison] = useState(false);
+
+  // Persist to localStorage on change
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedScenarios));
+  }, [savedScenarios]);
 
   const result = useMemo(() => simulateBudget(budget, cpm / 1000, ctr / 100, cvr / 100), [budget, cpm, ctr, cvr]);
   const projection = useMemo(() => generateProjection(budget, cpm / 1000, ctr / 100, cvr / 100), [budget, cpm, ctr, cvr]);
 
+  // Build merged chart data
   const allProjections = useMemo(() => {
-    return [
+    const scenarios = [
       { name: scenarioName, data: projection, color: '#2563EB' },
       ...savedScenarios
         .filter((s) => s.name !== scenarioName)
-        .slice(0, 1)
-        .map((s) => ({
+        .map((s, i) => ({
           name: s.name,
           data: generateProjection(s.budget, s.cpm / 1000, s.ctr / 100, s.cvr / 100),
-          color: '#D97706',
+          color: ['#D97706', '#059669', '#7C3AED', '#DC2626'][i % 4],
         })),
     ];
+
+    // Merge all datasets into a single array for the chart
+    const mergedMap = new Map<number, Record<string, unknown>>();
+    scenarios.forEach((scenario) => {
+      scenario.data.forEach((point) => {
+        if (!mergedMap.has(point.budget)) {
+          mergedMap.set(point.budget, { budget: point.budget });
+        }
+        (mergedMap.get(point.budget) as Record<string, unknown>)[scenario.name] = point.conversions;
+      });
+    });
+    return {
+      scenarios,
+      mergedData: Array.from(mergedMap.values()).sort((a, b) => (a.budget as number) - (b.budget as number)),
+    };
   }, [scenarioName, projection, savedScenarios]);
 
   function handleSave() {
@@ -68,18 +99,21 @@ export function BudgetSimulatorPage() {
       if (existing >= 0) {
         const updated = [...prev];
         updated[existing] = entry;
+        addToast({ type: 'success', title: '方案已更新', message: scenarioName });
         return updated;
       }
+      addToast({ type: 'success', title: '方案已保存', message: scenarioName });
       return [...prev, entry];
     });
   }
 
-  function handleLoad(scenario: typeof savedScenarios[0]) {
+  function handleLoad(scenario: Scenario) {
     setScenarioName(scenario.name);
     setBudget(scenario.budget);
     setCpm(scenario.cpm);
     setCtr(scenario.ctr);
     setCvr(scenario.cvr);
+    addToast({ type: 'info', title: '方案已加载', message: scenario.name });
   }
 
   return (
@@ -93,7 +127,7 @@ export function BudgetSimulatorPage() {
           <button onClick={handleSave} className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-muted">
             <Save className="size-4" /> 保存方案
           </button>
-          <button className="flex items-center gap-2 px-3 py-2 text-sm bg-primary text-primary-foreground rounded-lg">
+          <button onClick={() => setShowComparison(true)} className="flex items-center gap-2 px-3 py-2 text-sm bg-primary text-primary-foreground rounded-lg">
             <Copy className="size-4" /> 对比方案
           </button>
         </div>
@@ -189,21 +223,22 @@ export function BudgetSimulatorPage() {
             <h3 className="text-sm font-semibold mb-4">预算 — 转化曲线对比</h3>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart>
+                <LineChart data={allProjections.mergedData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="budget" tick={{ fontSize: 11 }} label={{ value: '预算 (万元)', position: 'insideBottom', offset: -5, fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
-                  {allProjections.map((proj) => (
+                  <Legend />
+                  {allProjections.scenarios.map((proj) => (
                     <Line
                       key={proj.name}
-                      data={proj.data}
                       type="monotone"
-                      dataKey="conversions"
+                      dataKey={proj.name}
                       name={proj.name}
                       stroke={proj.color}
                       strokeWidth={2}
                       dot={false}
+                      connectNulls
                     />
                   ))}
                 </LineChart>
@@ -213,7 +248,7 @@ export function BudgetSimulatorPage() {
 
           {/* Saved scenarios */}
           <div className="bg-card border border-border rounded-xl p-5">
-            <h3 className="text-sm font-semibold mb-4">已保存方案</h3>
+            <h3 className="text-sm font-semibold mb-4">已保存方案 ({savedScenarios.length})</h3>
             <div className="grid gap-3">
               {savedScenarios.map((s, i) => (
                 <button
@@ -237,11 +272,65 @@ export function BudgetSimulatorPage() {
           </div>
         </div>
       </div>
+
+      {/* Comparison Modal */}
+      {showComparison && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={() => setShowComparison(false)}>
+          <div className="absolute inset-0 bg-black/20" />
+          <div className="relative bg-card border border-border rounded-xl shadow-2xl p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">方案对比</h3>
+              <button onClick={() => setShowComparison(false)}><X className="size-5 text-muted-foreground" /></button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left p-3 font-medium">场景</th>
+                    <th className="text-right p-3 font-medium">预算</th>
+                    <th className="text-right p-3 font-medium">CPM</th>
+                    <th className="text-right p-3 font-medium">CTR</th>
+                    <th className="text-right p-3 font-medium">CVR</th>
+                    <th className="text-right p-3 font-medium">曝光</th>
+                    <th className="text-right p-3 font-medium">点击</th>
+                    <th className="text-right p-3 font-medium">转化</th>
+                    <th className="text-right p-3 font-medium">CPA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {allProjections.scenarios.map((proj, i) => {
+                    const first = proj.data[proj.data.length - 1];
+                    const convData = proj.data[proj.data.length - 1];
+                    const r = simulateBudget(
+                      savedScenarios.find((s) => s.name === proj.name)?.budget || budget,
+                      (savedScenarios.find((s) => s.name === proj.name)?.cpm || cpm) / 1000,
+                      (savedScenarios.find((s) => s.name === proj.name)?.ctr || ctr) / 100,
+                      (savedScenarios.find((s) => s.name === proj.name)?.cvr || cvr) / 100,
+                    );
+                    return (
+                      <tr key={i} className={cn('border-b border-border/50', i === 0 && 'bg-primary/5')}>
+                        <td className="p-3 font-medium">{proj.name} {i === 0 && '(当前)'}</td>
+                        <td className="p-3 text-right">¥{(first.budget * 10_000).toLocaleString()}</td>
+                        <td className="p-3 text-right">¥{proj.name === scenarioName ? cpm : savedScenarios.find((s) => s.name === proj.name)?.cpm}</td>
+                        <td className="p-3 text-right">{proj.name === scenarioName ? ctr.toFixed(1) : savedScenarios.find((s) => s.name === proj.name)?.ctr.toFixed(1)}%</td>
+                        <td className="p-3 text-right">{proj.name === scenarioName ? cvr.toFixed(1) : savedScenarios.find((s) => s.name === proj.name)?.cvr.toFixed(1)}%</td>
+                        <td className="p-3 text-right font-mono">{(r.impressions / 1_000_000).toFixed(1)}M</td>
+                        <td className="p-3 text-right font-mono">{(r.clicks / 1_000).toFixed(1)}K</td>
+                        <td className="p-3 text-right font-mono">{r.conversions.toLocaleString()}</td>
+                        <td className="p-3 text-right font-mono">¥{r.cpa.toFixed(2)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-// Simple inline eye icon as SVG path component
 function EyeIcon() {
   return (
     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

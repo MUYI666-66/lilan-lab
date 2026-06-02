@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Server, Cpu, HardDrive, Wifi, Activity, CheckCircle2, XCircle, AlertCircle, Clock, RefreshCw, Globe } from 'lucide-react';
+import { mockOpsData } from '@/mocks/data';
 
 const services = [
   { id: 1, name: 'API Gateway', type: 'core', status: 'healthy', uptime: '99.99%', latency: '12ms', load: '32%', version: 'v3.2.1', lastDeploy: '2026-05-15' },
@@ -13,30 +14,19 @@ const services = [
   { id: 8, name: 'MinIO 对象存储', type: 'storage', status: 'down', uptime: '95.20%', latency: '—', load: '—', version: '2024-01', lastDeploy: '2026-01-10' },
 ];
 
-const statusConfig = {
+const statusConfig: Record<string, { color: string; icon: typeof CheckCircle2; label: string; dot: string }> = {
   healthy: { color: 'text-success bg-success/10', icon: CheckCircle2, label: '正常', dot: 'bg-success' },
   degraded: { color: 'text-warning bg-warning/10', icon: AlertCircle, label: '降级', dot: 'bg-warning' },
   down: { color: 'text-destructive bg-destructive/10', icon: XCircle, label: '故障', dot: 'bg-destructive' },
 };
 
 const typeIcon: Record<string, React.ReactNode> = {
-  core: <Server className="size-4" />,
-  database: <HardDrive className="size-4" />,
-  cache: <Cpu className="size-4" />,
-  mq: <Wifi className="size-4" />,
-  compute: <Cpu className="size-4" />,
-  ai: <Activity className="size-4" />,
-  storage: <HardDrive className="size-4" />,
+  core: <Server className="size-4" />, database: <HardDrive className="size-4" />, cache: <Cpu className="size-4" />,
+  mq: <Wifi className="size-4" />, compute: <Cpu className="size-4" />, ai: <Activity className="size-4" />, storage: <HardDrive className="size-4" />,
 };
 
 const typeLabel: Record<string, string> = {
-  core: '核心服务',
-  database: '数据库',
-  cache: '缓存',
-  mq: '消息队列',
-  compute: '计算引擎',
-  ai: 'AI 服务',
-  storage: '对象存储',
+  core: '核心服务', database: '数据库', cache: '缓存', mq: '消息队列', compute: '计算引擎', ai: 'AI 服务', storage: '对象存储',
 };
 
 export function StatusPage() {
@@ -59,10 +49,10 @@ export function StatusPage() {
 
       <div className="grid grid-cols-4 gap-4">
         {[
-          { label: '服务总数', value: '8', sub: '' },
-          { label: '健康服务', value: '6', sub: '', color: 'text-success' },
-          { label: '降级服务', value: '1', sub: 'Kafka', color: 'text-warning' },
-          { label: '故障服务', value: '1', sub: 'MinIO', color: 'text-destructive' },
+          { label: '服务总数', value: services.length, sub: '' },
+          { label: '健康服务', value: services.filter(s => s.status === 'healthy').length, sub: '', color: 'text-success' },
+          { label: '降级服务', value: services.filter(s => s.status === 'degraded').length, sub: 'Kafka', color: 'text-warning' },
+          { label: '故障服务', value: services.filter(s => s.status === 'down').length, sub: 'MinIO', color: 'text-destructive' },
         ].map((s) => (
           <div key={s.label} className="bg-card border border-border rounded-xl p-4">
             <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -92,7 +82,6 @@ export function StatusPage() {
                   <StatusIcon className="size-3" />{st.label}
                 </span>
               </div>
-
               <div className="grid grid-cols-4 gap-2 text-xs">
                 {[
                   { label: '可用率', value: svc.uptime },
@@ -106,6 +95,12 @@ export function StatusPage() {
                   </div>
                 ))}
               </div>
+              {svc.status !== 'healthy' && (
+                <div className={cn('mt-3 p-2 rounded text-xs flex items-center gap-2', svc.status === 'down' ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning')}>
+                  <AlertCircle className="size-3" />
+                  {svc.status === 'down' ? '服务不可用，需立即处理' : '性能下降，建议扩容或排查'}
+                </div>
+              )}
             </div>
           );
         })}

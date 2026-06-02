@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { mockKpiCards } from '@/mocks/data';
 import { cn } from '@/lib/utils';
-import { TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Filter, Download } from 'lucide-react';
+import { TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Filter, Download, Calendar } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const correlatedData = Array.from({ length: 20 }, (_, i) => ({
@@ -13,6 +14,7 @@ const correlatedData = Array.from({ length: 20 }, (_, i) => ({
 }));
 
 export function KpiPage() {
+  const navigate = useNavigate();
   const [selectedKpi, setSelectedKpi] = useState('conversions');
 
   return (
@@ -23,6 +25,9 @@ export function KpiPage() {
           <p className="text-sm text-muted-foreground mt-1">业务指标与广告投放指标的关联关系可视化</p>
         </div>
         <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/monitor/schedule')} className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-muted">
+            <Calendar className="size-4" /> 查看投放排期
+          </button>
           <select className="text-sm border border-border rounded-lg px-3 py-2 bg-card">
             <option>夏季新品上市整合投放</option>
             <option>618电商大促投放</option>

@@ -1,27 +1,24 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { HardDrive, Clock, RotateCcw, CheckCircle2, AlertCircle, XCircle, Download, Calendar, Database } from 'lucide-react';
+import { HardDrive, Clock, RotateCcw, CheckCircle2, AlertCircle, XCircle, Download, Calendar, Database, Shield } from 'lucide-react';
 
 const backupJobs = [
-  { id: 1, name: '全量数据库备份', type: 'full', size: '2.3 TB', startTime: '2026-05-21 02:00', endTime: '2026-05-21 02:45', duration: '45min', status: 'success', retention: '30 天', location: 'OSS · 华东' },
-  { id: 2, name: 'ClickHouse 增量备份', type: 'incremental', size: '340 GB', startTime: '2026-05-21 01:00', endTime: '2026-05-21 01:12', duration: '12min', status: 'success', retention: '7 天', location: 'OSS · 华东' },
-  { id: 3, name: '配置文件备份', type: 'config', size: '12 MB', startTime: '2026-05-21 00:00', endTime: '2026-05-21 00:01', duration: '1min', status: 'success', retention: '90 天', location: 'Git + OSS' },
-  { id: 4, name: 'Redis 快照备份', type: 'full', size: '8.5 GB', startTime: '2026-05-20 23:00', endTime: '2026-05-20 23:05', duration: '5min', status: 'success', retention: '7 天', location: 'OSS · 华北' },
-  { id: 5, name: 'MinIO 对象存储同步', type: 'sync', size: '1.8 TB', startTime: '2026-05-20 20:00', endTime: '2026-05-20 22:30', duration: '150min', status: 'success', retention: '30 天', location: 'OSS · 华北' },
-  { id: 6, name: 'PostgreSQL WAL 归档', type: 'incremental', size: '56 GB', startTime: '2026-05-21 04:00', endTime: '—', duration: '进行中', status: 'running', retention: '7 天', location: 'OSS · 华东' },
+  { id: 1, name: '全量数据库备份', type: 'full', size: '2.3 TB', startTime: '2026-06-02 02:00', endTime: '2026-06-02 02:45', duration: '45min', status: 'success', retention: '30 天', location: 'OSS · 华东' },
+  { id: 2, name: 'ClickHouse 增量备份', type: 'incremental', size: '340 GB', startTime: '2026-06-02 01:00', endTime: '2026-06-02 01:12', duration: '12min', status: 'success', retention: '7 天', location: 'OSS · 华东' },
+  { id: 3, name: '配置文件备份', type: 'config', size: '12 MB', startTime: '2026-06-02 00:00', endTime: '2026-06-02 00:01', duration: '1min', status: 'success', retention: '90 天', location: 'Git + OSS' },
+  { id: 4, name: 'Redis 快照备份', type: 'full', size: '8.5 GB', startTime: '2026-06-01 23:00', endTime: '2026-06-01 23:05', duration: '5min', status: 'success', retention: '7 天', location: 'OSS · 华北' },
+  { id: 5, name: 'MinIO 对象存储同步', type: 'sync', size: '1.8 TB', startTime: '2026-06-01 20:00', endTime: '2026-06-01 22:30', duration: '150min', status: 'success', retention: '30 天', location: 'OSS · 华北' },
+  { id: 6, name: 'PostgreSQL WAL 归档', type: 'incremental', size: '56 GB', startTime: '2026-06-02 04:00', endTime: '—', duration: '进行中', status: 'running', retention: '7 天', location: 'OSS · 华东' },
 ];
 
-const statusConfig = {
+const statusConfig: Record<string, { color: string; icon: typeof CheckCircle2; label: string }> = {
   success: { color: 'text-success bg-success/10', icon: CheckCircle2, label: '成功' },
   running: { color: 'text-blue-500 bg-blue-50', icon: Clock, label: '进行中' },
   failed: { color: 'text-destructive bg-destructive/10', icon: XCircle, label: '失败' },
 };
 
 const typeConfig: Record<string, string> = {
-  full: 'bg-blue-50 text-blue-600',
-  incremental: 'bg-green-50 text-green-600',
-  config: 'bg-purple-50 text-purple-600',
-  sync: 'bg-orange-50 text-orange-600',
+  full: 'bg-blue-50 text-blue-600', incremental: 'bg-green-50 text-green-600', config: 'bg-purple-50 text-purple-600', sync: 'bg-orange-50 text-orange-600',
 };
 
 export function BackupRestorePage() {
@@ -44,10 +41,10 @@ export function BackupRestorePage() {
 
       <div className="grid grid-cols-4 gap-4">
         {[
-          { label: '备份总大小', value: '4.5 TB', sub: '6 个备份任务' },
-          { label: '最近备份', value: '2 小时前', sub: '全量数据库' },
-          { label: '恢复演练', value: '7 天前', sub: '下次: 2026-05-28' },
-          { label: '备份成功率', value: '100%', sub: '近 30 天' },
+          { label: '备份总大小', value: '4.5 TB', sub: `${backupJobs.length} 个备份任务`, icon: Database },
+          { label: '最近备份', value: '2 小时前', sub: '全量数据库', icon: Clock },
+          { label: '恢复演练', value: '7 天前', sub: '下次: 2026-06-09', icon: Shield },
+          { label: '备份成功率', value: '100%', sub: '近 30 天', icon: CheckCircle2 },
         ].map((s) => (
           <div key={s.label} className="bg-card border border-border rounded-xl p-4">
             <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -65,7 +62,6 @@ export function BackupRestorePage() {
               <th className="text-left p-4 font-medium">类型</th>
               <th className="text-right p-4 font-medium">大小</th>
               <th className="text-left p-4 font-medium">开始时间</th>
-              <th className="text-left p-4 font-medium">结束时间</th>
               <th className="text-center p-4 font-medium">耗时</th>
               <th className="text-left p-4 font-medium">保留策略</th>
               <th className="text-left p-4 font-medium">存储位置</th>
@@ -83,7 +79,6 @@ export function BackupRestorePage() {
                   <td className="p-4"><span className={cn('text-xs px-2 py-0.5 rounded-full', typeConfig[j.type])}>{j.type}</span></td>
                   <td className="p-4 text-right font-mono text-xs">{j.size}</td>
                   <td className="p-4 text-xs text-muted-foreground">{j.startTime}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{j.endTime}</td>
                   <td className="p-4 text-center text-xs">{j.duration}</td>
                   <td className="p-4 text-xs text-muted-foreground">{j.retention}</td>
                   <td className="p-4 text-xs text-muted-foreground">{j.location}</td>

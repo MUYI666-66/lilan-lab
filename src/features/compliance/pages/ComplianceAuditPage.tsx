@@ -1,36 +1,27 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Shield, CheckCircle2, AlertTriangle, XCircle, Clock, FileText, Download, Eye, ExternalLink, Calendar } from 'lucide-react';
+import { Shield, CheckCircle2, AlertTriangle, XCircle, Download, ExternalLink, TrendingUp } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { mockComplianceData } from '@/mocks/data';
 
-const auditItems = [
-  { id: 1, standard: 'GB/T 35273 个人信息安全规范', category: '数据安全', score: '92/100', lastAudit: '2026-05-01', nextAudit: '2026-08-01', status: 'pass' as const, findings: 2, severity: 'low' as const },
-  { id: 2, standard: '《个人信息保护法》合规检查', category: '法律法规', score: '85/100', lastAudit: '2026-04-15', nextAudit: '2026-07-15', status: 'pass' as const, findings: 5, severity: 'medium' as const },
-  { id: 3, standard: 'GDPR 数据处理合规', category: '国际法规', score: '78/100', lastAudit: '2026-03-20', nextAudit: '2026-06-20', status: 'fail' as const, findings: 8, severity: 'high' as const },
-  { id: 4, standard: '广告法合规检查', category: '广告法规', score: '95/100', lastAudit: '2026-05-10', nextAudit: '2026-08-10', status: 'pass' as const, findings: 1, severity: 'low' as const },
-  { id: 5, standard: '数据跨境传输评估', category: '数据跨境', score: '70/100', lastAudit: '2026-02-01', nextAudit: '2026-05-01', status: 'overdue' as const, findings: 6, severity: 'high' as const },
-  { id: 6, standard: '未成年人数据保护', category: '特殊保护', score: '88/100', lastAudit: '2026-05-15', nextAudit: '2026-08-15', status: 'pass' as const, findings: 3, severity: 'medium' as const },
-];
-
-const statusConfig = {
+const statusConfig: Record<string, { color: string; icon: typeof CheckCircle2; label: string }> = {
   pass: { color: 'text-success bg-success/10', icon: CheckCircle2, label: '通过' },
   fail: { color: 'text-destructive bg-destructive/10', icon: XCircle, label: '未通过' },
-  overdue: { color: 'text-destructive bg-destructive/10', icon: AlertTriangle, label: '逾期未检' },
+  warning: { color: 'text-warning bg-warning/10', icon: AlertTriangle, label: '警告' },
 };
 
-const severityConfig = {
+const severityConfig: Record<string, string> = {
   low: 'text-success',
   medium: 'text-warning',
   high: 'text-destructive',
+  critical: 'text-destructive font-bold',
 };
 
-const categoryConfig: Record<string, string> = {
-  '数据安全': 'bg-blue-50 text-blue-600',
-  '法律法规': 'bg-purple-50 text-purple-600',
-  '国际法规': 'bg-orange-50 text-orange-600',
-  '广告法规': 'bg-green-50 text-green-600',
-  '数据跨境': 'bg-red-50 text-red-600',
-  '特殊保护': 'bg-cyan-50 text-cyan-600',
-};
+const chartData = mockComplianceData.auditItems.map(a => ({
+  name: a.checkpoint.length > 10 ? a.checkpoint.slice(0, 10) + '...' : a.checkpoint,
+  status: a.status,
+  color: a.status === 'pass' ? '#22c55e' : a.status === 'warning' ? '#f59e0b' : '#ef4444',
+}));
 
 export function ComplianceAuditPage() {
   return (
@@ -52,64 +43,80 @@ export function ComplianceAuditPage() {
 
       <div className="grid grid-cols-4 gap-4">
         {[
-          { label: '合规评分', value: '85%', sub: '平均分数' },
-          { label: '通过项', value: '4', sub: '共 6 项' },
-          { label: '未通过/逾期', value: '2', sub: '需立即处理', color: 'text-destructive' },
-          { label: '待整改发现', value: '14', sub: '高: 2 / 中: 4 / 低: 8' },
+          { label: '审计项总数', value: mockComplianceData.auditItems.length, sub: '' },
+          { label: '通过项', value: mockComplianceData.auditItems.filter(a => a.status === 'pass').length, sub: '' },
+          { label: '警告/未通过', value: mockComplianceData.auditItems.filter(a => a.status !== 'pass').length, sub: '需立即处理', color: 'text-destructive' },
+          { label: '严重发现', value: mockComplianceData.auditItems.filter(a => a.severity === 'critical').length, sub: 'critical级别' },
         ].map((s) => (
           <div key={s.label} className="bg-card border border-border rounded-xl p-4">
             <p className="text-xs text-muted-foreground">{s.label}</p>
             <p className={cn('text-2xl font-bold mt-1', s.color)}>{s.value}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>
+            {s.sub && <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>}
           </div>
         ))}
       </div>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/30">
-              <th className="text-left p-4 font-medium">审计标准</th>
-              <th className="text-left p-4 font-medium">类别</th>
-              <th className="text-center p-4 font-medium">评分</th>
-              <th className="text-left p-4 font-medium">最近审计</th>
-              <th className="text-left p-4 font-medium">下次审计</th>
-              <th className="text-center p-4 font-medium">发现数</th>
-              <th className="text-center p-4 font-medium">严重度</th>
-              <th className="text-center p-4 font-medium">状态</th>
-              <th className="text-center p-4 font-medium">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {auditItems.map((item) => {
-              const st = statusConfig[item.status];
-              const StatusIcon = st.icon;
-              return (
-                <tr key={item.id} className={cn('border-b border-border/50 hover:bg-muted/20', (item.status === 'fail' || item.status === 'overdue') && 'bg-destructive/5')}>
-                  <td className="p-4 font-medium">{item.standard}</td>
-                  <td className="p-4"><span className={cn('text-xs px-2 py-0.5 rounded-full', categoryConfig[item.category])}>{item.category}</span></td>
-                  <td className="p-4 text-center font-mono font-medium">{item.score}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{item.lastAudit}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{item.nextAudit}</td>
-                  <td className="p-4 text-center font-medium">{item.findings}</td>
-                  <td className="p-4 text-center">
-                    <span className={cn('text-xs font-medium', severityConfig[item.severity])}>
-                      {item.severity === 'high' ? '高' : item.severity === 'medium' ? '中' : '低'}
-                    </span>
-                  </td>
-                  <td className="p-4 text-center">
-                    <span className={cn('inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full', st.color)}>
-                      <StatusIcon className="size-3" />{st.label}
-                    </span>
-                  </td>
-                  <td className="p-4 text-center">
-                    <button className="text-xs text-primary hover:underline">详情</button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-card border border-border rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/30">
+                <th className="text-left p-4 font-medium">检查点</th>
+                <th className="text-center p-4 font-medium">严重度</th>
+                <th className="text-center p-4 font-medium">状态</th>
+                <th className="text-left p-4 font-medium">说明</th>
+                <th className="text-center p-4 font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockComplianceData.auditItems.map((item) => {
+                const st = statusConfig[item.status] || statusConfig.pass;
+                const StatusIcon = st.icon;
+                return (
+                  <tr key={item.id} className={cn('border-b border-border/50 hover:bg-muted/20', item.status !== 'pass' && 'bg-destructive/5')}>
+                    <td className="p-4 font-medium text-xs">{item.checkpoint}</td>
+                    <td className="p-4 text-center">
+                      <span className={cn('text-xs font-medium', severityConfig[item.severity])}>
+                        {item.severity === 'critical' ? '严重' : item.severity === 'high' ? '高' : item.severity === 'medium' ? '中' : '低'}
+                      </span>
+                    </td>
+                    <td className="p-4 text-center">
+                      <span className={cn('inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full', st.color)}>
+                        <StatusIcon className="size-3" />{st.label}
+                      </span>
+                    </td>
+                    <td className="p-4 text-xs text-muted-foreground max-w-[300px]">{item.note}</td>
+                    <td className="p-4 text-center">
+                      <button className="text-xs text-primary hover:underline flex items-center gap-1 justify-center mx-auto">
+                        <ExternalLink className="size-3" /> 详情
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="bg-card border border-border rounded-xl p-4">
+          <h3 className="text-sm font-semibold mb-3">审计结果概览</h3>
+          <div className="space-y-3">
+            {chartData.map((d, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <div className="size-2 rounded-full" style={{ backgroundColor: d.color }} />
+                <span className="text-xs flex-1 truncate">{d.name}</span>
+                <span className={cn('text-xs font-medium', d.status === 'pass' ? 'text-success' : d.status === 'warning' ? 'text-warning' : 'text-destructive')}>
+                  {d.status === 'pass' ? '✓' : d.status === 'warning' ? '!' : '✗'}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-border/50 space-y-2 text-xs">
+            <div className="flex justify-between"><span className="text-muted-foreground">合规合格率</span><span className="text-success font-medium">50%</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">高风险发现</span><span className="text-destructive font-medium">2 项</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">下次全面审计</span><span>2026-07-01</span></div>
+          </div>
+        </div>
       </div>
     </div>
   );

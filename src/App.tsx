@@ -49,6 +49,13 @@ import { AlertsPage } from '@/features/ops/pages/AlertsPage';
 import { FrontendLogsPage } from '@/features/ops/pages/FrontendLogsPage';
 import { BackupRestorePage } from '@/features/ops/pages/BackupRestorePage';
 import { StatusPage } from '@/features/ops/pages/StatusPage';
+import { DashboardPage as BrandDashboardPage } from '@/features/brand-monitor/pages/DashboardPage';
+import { ViolationsPage as BrandViolationsPage } from '@/features/brand-monitor/pages/ViolationsPage';
+import { AlertsPage as BrandAlertsPage } from '@/features/brand-monitor/pages/AlertsPage';
+import { RectificationsPage as BrandRectificationsPage } from '@/features/brand-monitor/pages/RectificationsPage';
+import { BrandsPage as BrandAssetsPage } from '@/features/brand-monitor/pages/BrandsPage';
+import { MonitorTasksPage as BrandTasksPage } from '@/features/brand-monitor/pages/MonitorTasksPage';
+import { ReportsPage as BrandReportsPage } from '@/features/brand-monitor/pages/ReportsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -124,6 +131,15 @@ export default function App() {
             <Route path="/ops/frontend-logs" element={<FrontendLogsPage />} />
             <Route path="/ops/backup-restore" element={<BackupRestorePage />} />
             <Route path="/ops/status" element={<StatusPage />} />
+
+            {/* P1 — 品牌视觉监测 */}
+            <Route path="/brand-monitor/dashboard" element={<BrandDashboardPage />} />
+            <Route path="/brand-monitor/violations" element={<BrandViolationsPage />} />
+            <Route path="/brand-monitor/alerts" element={<BrandAlertsPage />} />
+            <Route path="/brand-monitor/rectifications" element={<BrandRectificationsPage />} />
+            <Route path="/brand-monitor/brands" element={<BrandAssetsPage />} />
+            <Route path="/brand-monitor/tasks" element={<BrandTasksPage />} />
+            <Route path="/brand-monitor/reports" element={<BrandReportsPage />} />
 
             {/* Default redirect */}
             <Route index element={<Navigate to="/overview" replace />} />

@@ -1,0 +1,60 @@
+{
+  "dashboard": {
+    "total_violations": 22,
+    "pending_rectifications": 8,
+    "active_alerts": 6,
+    "monitored_platforms": 5,
+    "province_breakdown": [
+      { "name": "广东", "code": "GD", "risk": "red", "violations": 5 },
+      { "name": "浙江", "code": "ZJ", "risk": "orange", "violations": 4 },
+      { "name": "江苏", "code": "JS", "risk": "orange", "violations": 3 },
+      { "name": "北京", "code": "BJ", "risk": "yellow", "violations": 3 },
+      { "name": "上海", "code": "SH", "risk": "yellow", "violations": 2 },
+      { "name": "山东", "code": "SD", "risk": "blue", "violations": 2 },
+      { "name": "四川", "code": "SC", "risk": "blue", "violations": 1 },
+      { "name": "湖北", "code": "HB", "risk": "blue", "violations": 1 },
+      { "name": "福建", "code": "FJ", "risk": "blue", "violations": 1 }
+    ],
+    "severity_breakdown": [
+      { "severity": "critical", "count": 5 },
+      { "severity": "high", "count": 7 },
+      { "severity": "medium", "count": 6 },
+      { "severity": "low", "count": 4 }
+    ],
+    "channel_breakdown": [
+      { "channel": "ecommerce", "count": 6 },
+      { "channel": "social", "count": 5 },
+      { "channel": "offline", "count": 4 },
+      { "channel": "live", "count": 4 },
+      { "channel": "tv", "count": 3 }
+    ],
+    "recent_violations": [
+      { "id": "v1", "title": "浙江电商平台麦克利兰标识冒用", "severity": "critical", "channel": "ecommerce", "status": "pending", "date": "2026-05-28" },
+      { "id": "v2", "title": "广东直播渠道伪造授权标识", "severity": "critical", "channel": "live", "status": "in_progress", "date": "2026-05-25" },
+      { "id": "v3", "title": "江苏社媒广告法违禁词使用", "severity": "high", "channel": "social", "status": "pending", "date": "2026-05-22" },
+      { "id": "v4", "title": "北京线下门店Logo变形使用", "severity": "high", "channel": "offline", "status": "completed", "date": "2026-05-20" },
+      { "id": "v5", "title": "上海电视广告颜色偏差", "severity": "medium", "channel": "tv", "status": "verified", "date": "2026-05-18" },
+      { "id": "v6", "title": "广东电商平台广告法绝对化用语", "severity": "high", "channel": "ecommerce", "status": "pending", "date": "2026-05-15" }
+    ],
+    "trend_data": [
+      { "month": "2026-01", "violations": 12, "resolved": 8 },
+      { "month": "2026-02", "violations": 15, "resolved": 10 },
+      { "month": "2026-03", "violations": 18, "resolved": 13 },
+      { "month": "2026-04", "violations": 20, "resolved": 16 },
+      { "month": "2026-05", "violations": 22, "resolved": 19 }
+    ]
+  },
+  "kpis": {
+    "monitor_coverage_rate": 0.85,
+    "detection_accuracy_rate": 0.92,
+    "alert_timeliness_rate": 0.88,
+    "rectification_completion_rate": 0.76,
+    "recheck_pass_rate": 0.91,
+    "sla_compliance_rate": 0.83,
+    "report_timeliness_rate": 0.95,
+    "brand_asset_coverage_rate": 0.78,
+    "province_risk_distribution": {
+      "red": 1, "orange": 2, "yellow": 3, "blue": 19
+    }
+  }
+}

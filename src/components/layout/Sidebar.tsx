@@ -7,14 +7,27 @@ import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Monitor, Target, TrendingUp, Activity,
   MessageCircle, Database, PlugZap, FileText, ShieldCheck,
-  Server, ChevronDown, ChevronLeft,
+  Server, ChevronDown, ChevronLeft, Eye, AlertTriangle,
+  Siren, ClipboardCheck, Building2, Calendar, FolderOpen,
+  CheckSquare, FileSearch, BarChart3, MapPin, GitBranch,
+  Calculator, Link2, Swords, Download, PieChart, FlaskConical,
+  Radio, Smile, Tags, Share2, GitGraph, ArrowDownToLine,
+  Cpu, Shield, Clock, CheckCheck, FileSignature, Bot,
+  SearchCheck, Blocks, Key, RefreshCw, ArrowLeftRight,
+  Lock, Gauge, Bell, ScrollText, HardDrive,
 } from 'lucide-react';
 import logoSrc from '@/assets/logo.png';
 
 const iconMap: Record<string, React.ElementType> = {
   LayoutDashboard, Monitor, Target, TrendingUp, Activity,
   MessageCircle, Database, PlugZap, FileText, ShieldCheck,
-  Server,
+  Server, Eye, AlertTriangle, Siren, ClipboardCheck, Building2,
+  Calendar, FolderOpen, CheckSquare, FileSearch, BarChart3,
+  MapPin, GitBranch, Calculator, Link2, Swords, Download,
+  PieChart, FlaskConical, Radio, Smile, Tags, Share2, GitGraph,
+  ArrowDownToLine, Cpu, Shield, Clock, CheckCheck, FileSignature,
+  Bot, SearchCheck, Blocks, Key, RefreshCw, ArrowLeftRight,
+  Lock, Gauge, Bell, ScrollText, HardDrive,
 };
 
 function NavItemRenderer({ item, collapsed }: { item: NavItem; collapsed: boolean }) {

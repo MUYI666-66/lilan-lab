@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Grid3X3, BarChart3, PieChart, TrendingUp, Eye, Copy, Download, Star } from 'lucide-react';
+import { Grid3X3, BarChart3, PieChart, TrendingUp, Eye, Copy, Download, Star, LayoutDashboard, Clock, Users } from 'lucide-react';
+import { mockReportData } from '@/mocks/data';
 
 const components = [
   { id: 'c-1', name: 'KPI 概览卡片组', type: 'kpi', icon: TrendingUp, usage: 18, rating: 4.8 },
@@ -26,6 +27,21 @@ export function DashboardLibraryPage() {
         </button>
       </div>
 
+      <div className="grid grid-cols-4 gap-4">
+        {[
+          { label: '组件总数', value: components.length, sub: '8 种类型' },
+          { label: '仪表盘', value: mockReportData.dashboards.length, sub: '活跃看板' },
+          { label: '总使用次数', value: components.reduce((s, c) => s + c.usage, 0), sub: '次' },
+          { label: '平均评分', value: '4.6', sub: '/ 5.0', icon: Star },
+        ].map(s => (
+          <div key={s.label} className="bg-card border border-border rounded-xl p-4">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="text-2xl font-bold mt-1">{s.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>
+          </div>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {components.map((c) => {
           const Icon = c.icon;
@@ -44,6 +60,9 @@ export function DashboardLibraryPage() {
                 <span className="px-1.5 py-0.5 rounded bg-muted">{c.type}</span>
                 <span>已使用 {c.usage} 次</span>
               </div>
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
+                <span>评分: {'★'.repeat(Math.floor(c.rating))}{'☆'.repeat(5 - Math.floor(c.rating))}</span>
+              </div>
               <div className="flex items-center gap-2 pt-3 border-t border-border">
                 <button className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs border border-border rounded-md hover:bg-muted">
                   <Copy className="size-3" /> 复制
@@ -55,6 +74,26 @@ export function DashboardLibraryPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h3 className="text-sm font-semibold mb-4">已保存仪表盘</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {mockReportData.dashboards.map(db => (
+            <div key={db.id} className="p-4 rounded-lg border border-border hover:bg-muted/20 transition-colors">
+              <div className="flex items-center gap-2 mb-2">
+                <LayoutDashboard className="size-4 text-primary" />
+                <span className="text-sm font-medium">{db.name}</span>
+              </div>
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <div className="flex justify-between"><span>图表数</span><span>{db.charts}</span></div>
+                <div className="flex justify-between"><span>最近修改</span><span>{db.lastModified}</span></div>
+                <div className="flex justify-between"><span>共享</span><span>{db.sharedWith} 人</span></div>
+              </div>
+              <button className="w-full mt-3 text-xs text-primary hover:underline">打开看板</button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

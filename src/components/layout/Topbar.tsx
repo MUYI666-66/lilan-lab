@@ -1,15 +1,17 @@
 import { useAuth } from '@/hooks/useAuth';
 import { useAppStore } from '@/stores/appStore';
+import { useDataStore } from '@/stores/dataStore';
 import {
   Search, Bell, Sun, Moon, ChevronDown,
-  LogOut, User, Settings,
+  LogOut, User, Settings, Filter,
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 export function Topbar() {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme, sidebarCollapsed } = useAppStore();
+  const { theme, toggleTheme, sidebarCollapsed, setGlobalFilters, globalFilters } = useAppStore();
+  const campaigns = useDataStore((s) => s.campaigns);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -27,6 +29,21 @@ export function Topbar() {
     <header className="h-16 border-b border-border bg-card/80 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-30">
       {/* Left */}
       <div className="flex items-center gap-4">
+        {/* Global campaign selector */}
+        <div className="flex items-center gap-2">
+          <Filter className="size-3.5 text-muted-foreground" />
+          <select
+            value={globalFilters.campaignId || ''}
+            onChange={(e) => setGlobalFilters({ campaignId: e.target.value || null })}
+            className="h-9 px-3 rounded-lg border border-border bg-background text-sm min-w-[180px] focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+          >
+            <option value="">全部活动</option>
+            {campaigns.map((c) => (
+              <option key={c.campaignId} value={c.campaignId}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <input
@@ -43,6 +60,13 @@ export function Topbar() {
 
       {/* Right */}
       <div className="flex items-center gap-3">
+        {/* Active campaign badge */}
+        {globalFilters.campaignId && (
+          <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">
+            {campaigns.find((c) => c.campaignId === globalFilters.campaignId)?.name || '未知活动'}
+          </span>
+        )}
+
         {/* Theme toggle */}
         <button
           onClick={toggleTheme}

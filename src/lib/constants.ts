@@ -54,6 +54,13 @@ export const ROUTES = {
   COMPLIANCE_RIGHTS: '/compliance/rights-requests',
   COMPLIANCE_AUTOMATION: '/compliance/automation-disclosures',
   COMPLIANCE_AUDIT: '/compliance/audit',
+  BRAND_MONITOR_DASHBOARD: '/brand-monitor/dashboard',
+  BRAND_MONITOR_VIOLATIONS: '/brand-monitor/violations',
+  BRAND_MONITOR_ALERTS: '/brand-monitor/alerts',
+  BRAND_MONITOR_RECTIFICATIONS: '/brand-monitor/rectifications',
+  BRAND_MONITOR_BRANDS: '/brand-monitor/brands',
+  BRAND_MONITOR_TASKS: '/brand-monitor/tasks',
+  BRAND_MONITOR_REPORTS: '/brand-monitor/reports',
   OPS_SLA: '/ops/sla',
   OPS_ALERTS: '/ops/alerts',
   OPS_LOGS: '/ops/frontend-logs',
@@ -143,6 +150,20 @@ export const NAVIGATION: NavItem[] = [
       { label: '权利请求', icon: 'FileSignature', path: ROUTES.COMPLIANCE_RIGHTS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
       { label: '自动化说明', icon: 'Bot', path: ROUTES.COMPLIANCE_AUTOMATION, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
       { label: '合规审计', icon: 'SearchCheck', path: ROUTES.COMPLIANCE_AUDIT, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+    ],
+  },
+
+  // ===== 分析组 + 管理员 — 品牌视觉监测 =====
+  {
+    label: '品牌视觉监测', icon: 'Eye', roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1',
+    children: [
+      { label: '监测仪表盘', icon: 'LayoutDashboard', path: ROUTES.BRAND_MONITOR_DASHBOARD, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '违规管理', icon: 'AlertTriangle', path: ROUTES.BRAND_MONITOR_VIOLATIONS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '分级预警', icon: 'Siren', path: ROUTES.BRAND_MONITOR_ALERTS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '整改跟踪', icon: 'ClipboardCheck', path: ROUTES.BRAND_MONITOR_RECTIFICATIONS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '品牌资产', icon: 'Building2', path: ROUTES.BRAND_MONITOR_BRANDS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '监测任务', icon: 'CheckSquare', path: ROUTES.BRAND_MONITOR_TASKS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
+      { label: '季度报告', icon: 'FileText', path: ROUTES.BRAND_MONITOR_REPORTS, roles: [...ROLE_GROUPS.analysis, 'admin'], priority: 'P1' },
     ],
   },
 

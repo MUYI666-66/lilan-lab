@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Bell, BellOff, Search, Filter, CheckCircle2, AlertTriangle, Clock, Settings2, Plus, Users, Mail, MessageCircle } from 'lucide-react';
+import { Bell, BellOff, Search, Filter, CheckCircle2, AlertTriangle, Clock, Settings2, Plus, Users, Mail, MessageCircle, Activity } from 'lucide-react';
+import { mockOpsData } from '@/mocks/data';
 
 const alertRules = [
-  { id: 1, name: 'API 可用率低于 99.9%', target: '运维组', channels: ['邮件', '钉钉'], severity: 'critical', enabled: true, lastTriggered: '2026-05-20 22:00', triggerCount: 12 },
-  { id: 2, name: '数据采集延迟 > 10s', target: '数据工程组', channels: ['钉钉', '短信'], severity: 'high', enabled: true, lastTriggered: '2026-05-21 08:00', triggerCount: 8 },
-  { id: 3, name: '舆情负面占比 > 30%', target: '品牌公关组', channels: ['邮件', '电话'], severity: 'critical', enabled: true, lastTriggered: '2026-05-21 14:00', triggerCount: 3 },
-  { id: 4, name: '数据同步失败率 > 5%', target: '数据工程组', channels: ['钉钉'], severity: 'high', enabled: true, lastTriggered: '2026-05-20 15:00', triggerCount: 5 },
+  { id: 1, name: 'API 可用率低于 99.9%', target: '运维组', channels: ['邮件', '钉钉'], severity: 'critical', enabled: true, lastTriggered: '2026-06-02 08:00', triggerCount: 12 },
+  { id: 2, name: '数据采集延迟 > 10s', target: '数据工程组', channels: ['钉钉', '短信'], severity: 'high', enabled: true, lastTriggered: '2026-06-02 08:30', triggerCount: 8 },
+  { id: 3, name: '舆情负面占比 > 30%', target: '品牌公关组', channels: ['邮件', '电话'], severity: 'critical', enabled: true, lastTriggered: '2026-06-02 09:00', triggerCount: 3 },
+  { id: 4, name: '数据同步失败率 > 5%', target: '数据工程组', channels: ['钉钉'], severity: 'high', enabled: true, lastTriggered: '2026-06-01 15:00', triggerCount: 5 },
   { id: 5, name: '报表生成超时 > 60s', target: '运维组', channels: ['邮件'], severity: 'medium', enabled: false, lastTriggered: '—', triggerCount: 0 },
   { id: 6, name: '存储使用率 > 85%', target: '运维组', channels: ['邮件', '钉钉'], severity: 'medium', enabled: true, lastTriggered: '—', triggerCount: 0 },
-  { id: 7, name: '用户登录异常 (异地/IP)', target: '安全组', channels: ['短信', '电话'], severity: 'critical', enabled: true, lastTriggered: '2026-05-19 03:00', triggerCount: 2 },
+  { id: 7, name: '用户登录异常 (异地/IP)', target: '安全组', channels: ['短信', '电话'], severity: 'critical', enabled: true, lastTriggered: '2026-05-31 03:00', triggerCount: 2 },
 ];
 
-const severityConfig = {
+const severityConfig: Record<string, { color: string; icon: typeof AlertTriangle; label: string }> = {
   critical: { color: 'text-destructive bg-destructive/10', icon: AlertTriangle, label: '严重' },
   high: { color: 'text-orange-500 bg-orange-50', icon: AlertTriangle, label: '高危' },
   medium: { color: 'text-warning bg-warning/10', icon: Bell, label: '中危' },
@@ -38,14 +39,19 @@ export function AlertsPage() {
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <input className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg bg-card" placeholder="搜索告警规则..." />
-        </div>
-        <button className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-muted">
-          <Filter className="size-4" /> 筛选
-        </button>
+      <div className="grid grid-cols-4 gap-4">
+        {[
+          { label: '告警规则', value: alertRules.length, sub: `${alertRules.filter(r => r.enabled).length} 启用`, icon: Bell },
+          { label: '今日触发', value: alertRules.filter(r => r.triggerCount > 0).length, sub: '条规则', icon: Activity },
+          { label: '活跃告警', value: mockOpsData.backendAlerts.length, sub: `${mockOpsData.backendAlerts.filter(a => a.severity === 'critical').length} critical`, icon: AlertTriangle },
+          { label: '已确认', value: mockOpsData.backendAlerts.filter(a => a.acknowledged).length, sub: `/${mockOpsData.backendAlerts.length}`, icon: CheckCircle2 },
+        ].map((s) => (
+          <div key={s.label} className="bg-card border border-border rounded-xl p-4">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="text-2xl font-bold mt-1">{s.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>
+          </div>
+        ))}
       </div>
 
       <div className="bg-card border border-border rounded-xl overflow-hidden">

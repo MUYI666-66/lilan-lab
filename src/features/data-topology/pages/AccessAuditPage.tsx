@@ -1,34 +1,39 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Shield, Search, Filter, Eye, Download, User, Key, AlertTriangle, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { Shield, Search, Filter, Eye, Download, User, AlertTriangle, CheckCircle2, XCircle, Clock, PieChart } from 'lucide-react';
+import { PieChart as RPieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { mockDataTopology } from '@/mocks/data';
 
-const accessLogs = [
-  { id: 1, user: '张明', role: '数据分析师', action: '查询', resource: '广告投放报表', dataScope: '华东区域', ip: '192.168.1.45', time: '2026-05-21 14:30:25', status: 'allowed', reason: '' },
-  { id: 2, user: '李强', role: '媒介采购', action: '导出', resource: '媒体费用明细', dataScope: '全量', ip: '192.168.1.32', time: '2026-05-21 14:28:10', status: 'allowed', reason: '' },
-  { id: 3, user: '王芳', role: '数据分析师', action: '删除', resource: '自定义报表', dataScope: '个人', ip: '192.168.1.67', time: '2026-05-21 14:15:00', status: 'denied', reason: '无删除权限' },
-  { id: 4, user: 'admin', role: '管理员', action: '修改', resource: '用户权限配置', dataScope: '全局', ip: '10.0.0.1', time: '2026-05-21 14:00:00', status: 'allowed', reason: '' },
-  { id: 5, user: '赵雪', role: '品牌公关', action: '查询', resource: '舆情数据', dataScope: '全部品牌', ip: '192.168.1.88', time: '2026-05-21 13:45:30', status: 'allowed', reason: '' },
-  { id: 6, user: '孙伟', role: '法务', action: '查询', resource: '合同数据', dataScope: '法务专用', ip: '192.168.1.12', time: '2026-05-21 13:30:00', status: 'allowed', reason: '' },
-  { id: 7, user: '未知用户', role: '—', action: '登录', resource: '系统登录', dataScope: '—', ip: '45.33.32.156', time: '2026-05-21 12:20:00', status: 'blocked', reason: 'IP 不在白名单' },
-  { id: 8, user: '刘洋', role: '广告主', action: '查看', resource: '投放报表', dataScope: '自有品牌', ip: '192.168.1.23', time: '2026-05-21 11:50:00', status: 'allowed', reason: '' },
-];
-
-const statusConfig = {
+const statusConfig: Record<string, { color: string; icon: typeof CheckCircle2; label: string }> = {
   allowed: { color: 'text-success bg-success/10', icon: CheckCircle2, label: '允许' },
   denied: { color: 'text-warning bg-warning/10', icon: XCircle, label: '拒绝' },
   blocked: { color: 'text-destructive bg-destructive/10', icon: AlertTriangle, label: '拦截' },
 };
 
-const actionConfig = {
+const actionConfig: Record<string, string> = {
   '查询': 'bg-blue-50 text-blue-600',
   '导出': 'bg-purple-50 text-purple-600',
   '删除': 'bg-red-50 text-red-600',
   '修改': 'bg-orange-50 text-orange-600',
   '登录': 'bg-gray-100 text-gray-600',
-  '查看': 'bg-blue-50 text-blue-600',
 };
 
 export function AccessAuditPage() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const logs = mockDataTopology.accessLogs.filter(log => {
+    if (statusFilter !== 'all' && log.status !== statusFilter) return false;
+    if (searchTerm && !log.user.includes(searchTerm) && !log.resource.includes(searchTerm)) return false;
+    return true;
+  });
+
+  const pieData = [
+    { name: '允许', value: logs.filter(l => l.status === 'allowed').length, color: '#22c55e' },
+    { name: '拒绝', value: logs.filter(l => l.status === 'denied').length, color: '#f59e0b' },
+    { name: '拦截', value: 0, color: '#ef4444' },
+  ];
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -41,16 +46,6 @@ export function AccessAuditPage() {
             <Download className="size-4" /> 导出日志
           </button>
         </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <input className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg bg-card" placeholder="搜索用户、资源..." />
-        </div>
-        <button className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-muted">
-          <Filter className="size-4" /> 筛选
-        </button>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
@@ -68,46 +63,86 @@ export function AccessAuditPage() {
         ))}
       </div>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/30">
-              <th className="text-left p-4 font-medium">用户</th>
-              <th className="text-left p-4 font-medium">角色</th>
-              <th className="text-left p-4 font-medium">操作</th>
-              <th className="text-left p-4 font-medium">资源</th>
-              <th className="text-left p-4 font-medium">数据范围</th>
-              <th className="text-left p-4 font-medium">IP 地址</th>
-              <th className="text-left p-4 font-medium">时间</th>
-              <th className="text-center p-4 font-medium">结果</th>
-            </tr>
-          </thead>
-          <tbody>
-            {accessLogs.map((log) => {
-              const st = statusConfig[log.status];
-              const StatusIcon = st.icon;
-              return (
-                <tr key={log.id} className={cn('border-b border-border/50 hover:bg-muted/20', log.status !== 'allowed' && 'bg-destructive/5')}>
-                  <td className="p-4 font-medium">{log.user}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{log.role}</td>
-                  <td className="p-4">
-                    <span className={cn('text-xs px-2 py-0.5 rounded-full', actionConfig[log.action] || 'bg-muted')}>{log.action}</span>
-                  </td>
-                  <td className="p-4 text-xs">{log.resource}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{log.dataScope}</td>
-                  <td className="p-4 font-mono text-xs">{log.ip}</td>
-                  <td className="p-4 text-xs text-muted-foreground">{log.time}</td>
-                  <td className="p-4 text-center">
-                    <span className={cn('inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full', st.color)}>
-                      <StatusIcon className="size-3" />{st.label}
-                    </span>
-                    {log.reason && <p className="text-xs text-muted-foreground mt-0.5">{log.reason}</p>}
-                  </td>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div className="lg:col-span-3 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <input
+                className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg bg-card"
+                placeholder="搜索用户、资源..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-0.5">
+              {['all', 'allowed', 'denied'].map((f) => (
+                <button
+                  key={f}
+                  className={cn('px-3 py-1.5 text-xs rounded-md', statusFilter === f ? 'bg-card shadow-sm font-medium' : 'text-muted-foreground hover:text-foreground')}
+                  onClick={() => setStatusFilter(f)}
+                >
+                  {f === 'all' ? '全部' : f === 'allowed' ? '允许' : '拒绝'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/30">
+                  <th className="text-left p-4 font-medium">用户</th>
+                  <th className="text-left p-4 font-medium">资源</th>
+                  <th className="text-left p-4 font-medium">操作</th>
+                  <th className="text-left p-4 font-medium">时间</th>
+                  <th className="text-center p-4 font-medium">结果</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {logs.map((log) => {
+                  const st = statusConfig[log.status];
+                  const StatusIcon = st.icon;
+                  return (
+                    <tr key={log.id} className={cn('border-b border-border/50 hover:bg-muted/20', log.status !== 'allowed' && 'bg-destructive/5')}>
+                      <td className="p-4 font-medium">{log.user}</td>
+                      <td className="p-4 text-xs">{log.resource}</td>
+                      <td className="p-4">
+                        <span className={cn('text-xs px-2 py-0.5 rounded-full', actionConfig[log.action] || 'bg-muted')}>{log.action}</span>
+                      </td>
+                      <td className="p-4 text-xs text-muted-foreground">{log.time}</td>
+                      <td className="p-4 text-center">
+                        <span className={cn('inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full', st.color)}>
+                          <StatusIcon className="size-3" />{st.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-card border border-border rounded-xl p-4">
+          <h3 className="text-sm font-semibold mb-3">访问分布</h3>
+          <ResponsiveContainer width="100%" height={180}>
+            <RPieChart>
+              <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} innerRadius={35}>
+                {pieData.map((entry, i) => (
+                  <Cell key={i} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend formatter={(v: string) => v} />
+            </RPieChart>
+          </ResponsiveContainer>
+          <div className="mt-3 space-y-2 text-xs">
+            <div className="flex justify-between"><span className="text-muted-foreground">敏感操作告警</span><span className="text-warning font-medium">2 条</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">异常IP访问</span><span className="text-destructive font-medium">1 条</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">权限变更记录</span><span className="font-medium">3 条</span></div>
+          </div>
+        </div>
       </div>
     </div>
   );

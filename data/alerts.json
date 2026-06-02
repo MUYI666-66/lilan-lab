@@ -1,0 +1,136 @@
+[
+  {
+    "alert_id": "alt001",
+    "province_id": "GD001",
+    "level": "red",
+    "title": "广东省品牌违规风险红色预警",
+    "description": "广东省本季度发生2起严重违规（标识冒用+伪造授权），综合风险分320分，触发红色预警",
+    "violation_count": "5",
+    "high_severity_count": "3",
+    "triggered_by_json": {
+      "total_score": 320,
+      "level": "red",
+      "case_count": 5,
+      "high_critical_count": 3,
+      "case_details": [
+        { "violation_id": "def456ghi789", "severity": "critical", "channel": "live", "case_score": 140, "recurrence": false },
+        { "violation_id": "xyz001", "severity": "critical", "channel": "ecommerce", "case_score": 120, "recurrence": true },
+        { "violation_id": "xyz002", "severity": "high", "channel": "social", "case_score": 60, "recurrence": false }
+      ]
+    },
+    "status": "active",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "alert_id": "alt002",
+    "province_id": "ZJ001",
+    "level": "red",
+    "title": "浙江省品牌违规风险红色预警",
+    "description": "浙江省电商平台标识冒用案件频发，综合风险分305分",
+    "violation_count": "4",
+    "high_severity_count": "2",
+    "triggered_by_json": {
+      "total_score": 305,
+      "level": "red",
+      "case_count": 4,
+      "high_critical_count": 2,
+      "case_details": [
+        { "violation_id": "abc123def456", "severity": "critical", "channel": "ecommerce", "case_score": 130, "recurrence": false },
+        { "violation_id": "xyz003", "severity": "high", "channel": "live", "case_score": 72, "recurrence": true },
+        { "violation_id": "xyz004", "severity": "high", "channel": "offline", "case_score": 78, "recurrence": false }
+      ]
+    },
+    "status": "active",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "alert_id": "alt003",
+    "province_id": "JS001",
+    "level": "orange",
+    "title": "江苏省品牌违规风险橙色预警",
+    "description": "江苏省社交平台广告法风险表述占比高，综合风险分210分",
+    "violation_count": "3",
+    "high_severity_count": "2",
+    "triggered_by_json": {
+      "total_score": 210,
+      "level": "orange",
+      "case_count": 3,
+      "high_critical_count": 2,
+      "case_details": [
+        { "violation_id": "ghi789jkl012", "severity": "high", "channel": "social", "case_score": 72, "recurrence": false },
+        { "violation_id": "xyz005", "severity": "high", "channel": "ecommerce", "case_score": 72, "recurrence": true },
+        { "violation_id": "xyz006", "severity": "medium", "channel": "tv", "case_score": 36, "recurrence": false }
+      ]
+    },
+    "status": "active",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "alert_id": "alt004",
+    "province_id": "BJ001",
+    "level": "yellow",
+    "title": "北京市品牌违规风险黄色预警",
+    "description": "北京市线下渠道Logo变形使用，综合风险分120分",
+    "violation_count": "2",
+    "high_severity_count": "1",
+    "triggered_by_json": {
+      "total_score": 120,
+      "level": "yellow",
+      "case_count": 2,
+      "high_critical_count": 1,
+      "case_details": [
+        { "violation_id": "jkl012mno345", "severity": "high", "channel": "offline", "case_score": 78, "recurrence": false },
+        { "violation_id": "xyz007", "severity": "medium", "channel": "social", "case_score": 36, "recurrence": false }
+      ]
+    },
+    "status": "active",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "alert_id": "alt005",
+    "province_id": "SH001",
+    "level": "yellow",
+    "title": "上海市品牌违规风险黄色预警",
+    "description": "上海市电视和线下渠道执行偏差，综合风险分95分",
+    "violation_count": "2",
+    "high_severity_count": "0",
+    "triggered_by_json": {
+      "total_score": 95,
+      "level": "yellow",
+      "case_count": 2,
+      "high_critical_count": 0,
+      "case_details": [
+        { "violation_id": "mno345pqr678", "severity": "medium", "channel": "tv", "case_score": 33, "recurrence": false },
+        { "violation_id": "xyz008", "severity": "medium", "channel": "offline", "case_score": 39, "recurrence": false }
+      ]
+    },
+    "status": "acknowledged",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "alert_id": "alt006",
+    "province_id": "SD001",
+    "level": "blue",
+    "title": "山东省品牌合规状态正常",
+    "description": "山东省当前无高风险违规案件，综合风险分25分，处于安全区间",
+    "violation_count": "1",
+    "high_severity_count": "0",
+    "triggered_by_json": {
+      "total_score": 25,
+      "level": "blue",
+      "case_count": 1,
+      "high_critical_count": 0,
+      "case_details": [
+        { "violation_id": "xyz009", "severity": "low", "channel": "social", "case_score": 10, "recurrence": false }
+      ]
+    },
+    "status": "active",
+    "created_at": "2026-05-30T08:00:00Z",
+    "resolved_at": null
+  }
+]
